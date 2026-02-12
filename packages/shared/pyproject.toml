@@ -1,0 +1,10 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuraweb-shared"
+version = "0.1.0"
+description = "Shared schemas and utilities for NeuraWeb services."
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.7.0"]

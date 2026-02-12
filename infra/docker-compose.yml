@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-neura}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-neura_password}
+      POSTGRES_DB: ${POSTGRES_DB:-neuraweb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  neuracore:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args:
+        SERVICE_DIR: services/neuracore
+    environment:
+      PORT: 8000
+      LEAD_ENGINE_URL: http://lead-engine:8001
+      AUTOMATION_HUB_URL: http://automation-hub:8002
+      ANALYTICS_URL: http://analytics:8003
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - postgres
+
+  lead-engine:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args:
+        SERVICE_DIR: services/lead-engine
+    environment:
+      PORT: 8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      - redis
+      - postgres
+
+  automation-hub:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args:
+        SERVICE_DIR: services/automation-hub
+    environment:
+      PORT: 8002
+    ports:
+      - "8002:8002"
+    depends_on:
+      - redis
+      - postgres
+
+  analytics:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args:
+        SERVICE_DIR: services/analytics
+    environment:
+      PORT: 8003
+    ports:
+      - "8003:8003"
+    depends_on:
+      - redis
+      - postgres
+
+volumes:
+  pg_data:

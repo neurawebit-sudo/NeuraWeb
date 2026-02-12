@@ -1,0 +1,4 @@
+# Convenience wrapper: keeps infra/compose isolated but easy to run.
+# Usage: docker compose up --build
+include:
+  - infra/docker-compose.yml
